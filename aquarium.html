@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аквариум с рыбками</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+
+        .aquarium {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 50%, #00c6fb 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                inset 0 -10px 30px rgba(0, 0, 0, 0.1);
+            border: 8px solid #2c3e50;
+        }
+
+        .water-surface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+            animation: wave 3s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.05); }
+        }
+
+        .sand {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(0deg, #d4a574 0%, #f4d4a8 100%);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .plant {
+            position: absolute;
+            bottom: 50px;
+            width: 30px;
+            background: linear-gradient(0deg, #228B22 0%, #32CD32 100%);
+            border-radius: 50% 50% 0 0;
+            animation: sway 4s ease-in-out infinite;
+        }
+
+        .plant:nth-child(1) { left: 50px; height: 120px; animation-delay: 0s; }
+        .plant:nth-child(2) { left: 100px; height: 150px; animation-delay: 0.5s; }
+        .plant:nth-child(3) { right: 80px; height: 130px; animation-delay: 1s; }
+        .plant:nth-child(4) { right: 130px; height: 100px; animation-delay: 1.5s; }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .fish {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .fish:hover {
+            transform: scale(1.2);
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: rise 4s ease-in infinite;
+        }
+
+        @keyframes rise {
+            0% {
+                opacity: 0.8;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-400px) scale(1.5);
+            }
+        }
+
+        .rock {
+            position: absolute;
+            bottom: 50px;
+            background: linear-gradient(135deg, #8b7355 0%, #654321 100%);
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.3);
+        }
+
+        .rock:nth-child(6) { left: 200px; width: 60px; height: 40px; }
+        .rock:nth-child(7) { left: 250px; width: 50px; height: 35px; }
+        .rock:nth-child(8) { right: 200px; width: 70px; height: 45px; }
+
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="aquarium" id="aquarium">
+        <div class="title">🐠 Аквариум 🐠</div>
+        <div class="water-surface"></div>
+        
+        <div class="plant"></div>
+        <div class="plant"></div>
+        <div class="plant"></div>
+        <div class="plant"></div>
+        
+        <div class="rock"></div>
+        <div class="rock"></div>
+        <div class="rock"></div>
+        
+        <div class="sand"></div>
+        
+        <div class="controls">
+            <button class="btn" onclick="addFish()">Добавить рыбку</button>
+            <button class="btn" onclick="addBubbles()">Пузырьки</button>
+        </div>
+    </div>
+
+    <script>
+        const aquarium = document.getElementById('aquarium');
+        const fishEmojis = ['🐠', '🐟', '🐡', '🦈', '🐋', '🐙'];
+        const fishColors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#F38181', '#AA96DA'];
+        
+        let fishArray = [];
+
+        class Fish {
+            constructor() {
+                this.element = document.createElement('div');
+                this.element.className = 'fish';
+                this.element.textContent = fishEmojis[Math.floor(Math.random() * fishEmojis.length)];
+                
+                this.x = Math.random() * (aquarium.offsetWidth - 60);
+                this.y = 80 + Math.random() * (aquarium.offsetHeight - 200);
+                this.speedX = (Math.random() - 0.5) * 3;
+                this.speedY = (Math.random() - 0.5) * 1;
+                this.direction = this.speedX > 0 ? 1 : -1;
+                
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+                this.element.style.transform = `scaleX(${this.direction})`;
+                
+                aquarium.appendChild(this.element);
+                
+                this.element.addEventListener('click', () => {
+                    this.speedX *= -1;
+                    this.speedY *= -1;
+                });
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x <= 10 || this.x >= aquarium.offsetWidth - 60) {
+                    this.speedX *= -1;
+                }
+                if (this.y <= 70 || this.y >= aquarium.offsetHeight - 120) {
+                    this.speedY *= -1;
+                }
+
+                this.direction = this.speedX > 0 ? 1 : -1;
+                
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+                this.element.style.transform = `scaleX(${this.direction})`;
+            }
+        }
+
+        function addFish() {
+            const fish = new Fish();
+            fishArray.push(fish);
+        }
+
+        function addBubbles() {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    const size = 5 + Math.random() * 15;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+                    bubble.style.left = (Math.random() * aquarium.offsetWidth) + 'px';
+                    bubble.style.bottom = '60px';
+                    aquarium.appendChild(bubble);
+                    
+                    setTimeout(() => bubble.remove(), 4000);
+                }, i * 200);
+            }
+        }
+
+        // Initialize with 5 fish
+        for (let i = 0; i < 5; i++) {
+            addFish();
+        }
+
+        // Animation loop
+        function animate() {
+            fishArray.forEach(fish => fish.update());
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Add bubbles periodically
+        setInterval(addBubbles, 5000);
+    </script>
+</body>
+</html>
